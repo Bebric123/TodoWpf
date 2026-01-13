@@ -1,0 +1,137 @@
+﻿<Window x:Class="WpfApp4.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:WpfApp4.ViewModels"
+        xmlns:helpers="clr-namespace:WpfApp4.Helpers"
+        Title="Персональный органайзер студента" Height="600" Width="900">
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Файл">
+                <MenuItem Header="Выход" Click="MenuExit_Click"/>
+            </MenuItem>
+            <MenuItem Header="Справка">
+                <MenuItem Header="О программе" Click="MenuAbout_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <TabControl>
+            <TabItem Header="Задачи">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="8">
+                        <TextBlock Text="Название:"/>
+                        <TextBox Style="{StaticResource AppTextBox}" Text="{Binding TasksVM.NewTitle, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Text="Описание:"/>
+                        <TextBox Style="{StaticResource AppTextBox}" Text="{Binding TasksVM.NewDescription}" AcceptsReturn="True" Height="80"/>
+
+                        <TextBlock Text="Приоритет:"/>
+                        <ComboBox SelectedItem="{Binding TasksVM.NewPriority}" ItemsSource="{x:Static helpers:PriorityValues.All}"/>
+
+                        <TextBlock Text="Дата выполнения:"/>
+                        <DatePicker SelectedDate="{Binding TasksVM.NewDueDate}"/>
+
+                        <Button Style="{StaticResource AppButton}" Content="Добавить" Command="{Binding TasksVM.AddCommand}" Margin="0,8,0,0"/>
+
+                        <Separator/>
+
+                        <TextBlock Text="Фильтрация:" Margin="0,8,0,0"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource AppButton}" Content="Все" Command="{Binding TasksVM.ShowAllCommand}"/>
+                            <Button Style="{StaticResource AppButton}" Content="Активные" Command="{Binding TasksVM.ShowActiveCommand}"/>
+                            <Button Style="{StaticResource AppButton}" Content="Выполненные" Command="{Binding TasksVM.ShowCompletedCommand}"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Сортировка:" Margin="0,8,0,0"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource AppButton}" Content="По дате" Command="{Binding TasksVM.SortByDateCommand}"/>
+                            <Button Style="{StaticResource AppButton}" Content="По приоритету" Command="{Binding TasksVM.SortByPriorityCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <ListView ItemsSource="{Binding TasksVM.Tasks}" SelectedItem="{Binding TasksVM.SelectedTask}" Name="TasksListView" MouseDoubleClick="TasksListView_MouseDoubleClick">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Вып." Width="50">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay}"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Название" DisplayMemberBinding="{Binding Title}" Width="200"/>
+                                    <GridViewColumn Header="Описание" DisplayMemberBinding="{Binding Description}" Width="250"/>
+                                    <GridViewColumn Header="Приоритет" DisplayMemberBinding="{Binding Priority}" Width="90"/>
+                                    <GridViewColumn Header="Дата" DisplayMemberBinding="{Binding DueDate}" Width="120"/>
+                                </GridView>
+                            </ListView.View>
+
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Priority}" Value="High">
+                                            <Setter Property="Background" Value="Salmon"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Priority}" Value="Medium">
+                                            <Setter Property="Background" Value="Orange"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                            <Setter Property="Foreground" Value="Gray"/>
+                                            <Setter Property="FontStyle" Value="Italic"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+
+                        <StackPanel Orientation="Horizontal" Grid.Row="1" HorizontalAlignment="Right" Margin="0,8,0,0">
+                            <Button Style="{StaticResource AppButton}" Content="Удалить" Command="{Binding TasksVM.DeleteCommand}"/>
+                            <Button Style="{StaticResource AppButton}" Content="Редактировать" Command="{Binding TasksVM.EditCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Заметки">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBox Style="{StaticResource AppTextBox}" Text="{Binding NotesVM.SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Style="{StaticResource AppButton}" Content="Поиск" Command="{Binding NotesVM.SearchCommand}"/>
+                        <ListBox ItemsSource="{Binding NotesVM.Notes}" SelectedItem="{Binding NotesVM.SelectedNote}" DisplayMemberPath="Title" Height="360"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource AppButton}" Content="Новая" Command="{Binding NotesVM.NewCommand}"/>
+                            <Button Style="{StaticResource AppButton}" Content="Удалить" Command="{Binding NotesVM.DeleteCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Заголовок:"/>
+                        <TextBox Style="{StaticResource AppTextBox}" Text="{Binding NotesVM.SelectedNote.Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Текст:"/>
+                        <TextBox Style="{StaticResource AppTextBox}" Text="{Binding NotesVM.SelectedNote.Content, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="360"/>
+                        <Button Style="{StaticResource AppButton}" Content="Сохранить" Command="{Binding NotesVM.SaveCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

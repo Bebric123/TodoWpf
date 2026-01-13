@@ -1,0 +1,32 @@
+﻿<Window x:Class="WpfApp4.Views.EditTaskWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:helpers="clr-namespace:WpfApp4.Helpers"
+        Title="Редактирование задачи" Height="417" Width="746" WindowStartupLocation="CenterOwner">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Название:" Grid.Row="0"/>
+        <TextBox Grid.Row="0" Margin="100,0,0,5" Text="{Binding Title, Mode=TwoWay}"/>
+
+        <TextBlock Text="Описание:" Grid.Row="1"/>
+        <TextBox Grid.Row="1" Margin="100,0,0,5" Text="{Binding Description, Mode=TwoWay}" Height="60" AcceptsReturn="True"/>
+
+        <TextBlock Text="Приоритет:" Grid.Row="2"/>
+        <ComboBox Grid.Row="2" Margin="100,0,0,5" SelectedItem="{Binding Priority, Mode=TwoWay}" ItemsSource="{x:Static helpers:PriorityValues.All}"/>
+
+        <TextBlock Text="Дата выполнения:" Grid.Row="3"/>
+        <DatePicker Grid.Row="3" Margin="140,0,0,5" SelectedDate="{Binding DueDate, Mode=TwoWay}"/>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Width="80" Margin="5" Content="OK" IsDefault="True" Click="Ok_Click"/>
+            <Button Width="80" Margin="5" Content="Отмена" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>
